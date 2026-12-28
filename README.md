@@ -1,4 +1,7 @@
-# Contact-Anas-Uddin
-A contact form to connect with me built using <a style="text-decoration: none;" href="https://www.netlify.com/" target="_blank">Netlify</a> Forms.
-Click <a style="text-decoration: none;" href="https://contact-anas.netlify.app/" target="_blank">here</a> to check.
-<p><img src="https://raw.githubusercontent.com/theanasuddin/Contact-Anas-Uddin/refs/heads/main/screenshot_v1.png" alt="contact anas"></p>
+# Contact - Anas Uddin
+
+A responsive contact page styled to match my [portfolio](https://anas-uddin.vercel.app/). The form uses [Netlify Forms](https://docs.netlify.com/manage/forms/setup/) for submissions; no backend is required.
+
+Live page: [contact-anas.netlify.app](https://contact-anas.netlify.app/).
+
+The form is named `contact` and uses Netlify's `data-netlify="true"` attribute. Keep the hidden `form-name` field and the existing field names when updating the markup so submissions continue to map to the same Netlify form.

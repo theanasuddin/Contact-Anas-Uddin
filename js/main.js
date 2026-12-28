@@ -1,59 +1,69 @@
+"use strict";
 
-(function ($) {
-    "use strict";
+const themeControl = document.getElementById("theme-control");
+const themeToggle = document.getElementById("theme-toggle");
+const themeMenu = document.getElementById("theme-menu");
+const themeLabel = document.getElementById("theme-label");
+const themeOptions = [...document.querySelectorAll("[data-theme-choice]")];
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+const supportedThemes = new Set(["system", "light", "dark"]);
 
+function getThemePreference() {
+	const stored = localStorage.getItem("theme");
+	return supportedThemes.has(stored) ? stored : "system";
+}
 
+function applyTheme(preference = getThemePreference()) {
+	const isDark = preference === "dark" || (preference === "system" && systemDark.matches);
+	document.documentElement.classList.toggle("dark", isDark);
+	document.documentElement.classList.toggle("light", !isDark);
+	document.querySelector('meta[name="theme-color"]').content = isDark ? "#0f0f0f" : "#f5f5f5";
+	themeLabel.textContent = preference[0].toUpperCase() + preference.slice(1);
 
-  
-  
-    /*==================================================================
-    [ Validate ]*/
-    var input = $('.validate-input .input100');
+	for (const option of themeOptions) {
+		option.setAttribute("aria-pressed", String(option.dataset.themeChoice === preference));
+	}
+}
 
-    $('.validate-form').on('submit',function(){
-        var check = true;
+function closeThemeMenu() {
+	themeMenu.hidden = true;
+	themeToggle.setAttribute("aria-expanded", "false");
+}
 
-        for(var i=0; i<input.length; i++) {
-            if(validate(input[i]) == false){
-                showValidate(input[i]);
-                check=false;
-            }
-        }
+themeToggle.addEventListener("click", () => {
+	const isExpanded = themeToggle.getAttribute("aria-expanded") === "true";
+	themeToggle.setAttribute("aria-expanded", String(!isExpanded));
+	themeMenu.hidden = isExpanded;
+});
 
-        return check;
-    });
+for (const option of themeOptions) {
+	option.addEventListener("click", () => {
+		const preference = option.dataset.themeChoice;
+		localStorage.setItem("theme", preference);
+		applyTheme(preference);
+		closeThemeMenu();
+		themeToggle.focus();
+	});
+}
 
+document.addEventListener("click", (event) => {
+	if (!themeControl.contains(event.target)) closeThemeMenu();
+});
 
-    $('.validate-form .input100').each(function(){
-        $(this).focus(function(){
-           hideValidate(this);
-        });
-    });
+document.addEventListener("keydown", (event) => {
+	if (event.key === "Escape" && !themeMenu.hidden) {
+		closeThemeMenu();
+		themeToggle.focus();
+	}
+});
 
-    function validate (input) {
-        if($(input).attr('type') == 'email' || $(input).attr('name') == 'email') {
-            if($(input).val().trim().match(/^([a-zA-Z0-9_\-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([a-zA-Z0-9\-]+\.)+))([a-zA-Z]{1,5}|[0-9]{1,3})(\]?)$/) == null) {
-                return false;
-            }
-        }
-        else {
-            if($(input).val().trim() == ''){
-                return false;
-            }
-        }
-    }
+systemDark.addEventListener("change", () => {
+	if (getThemePreference() === "system") applyTheme("system");
+});
 
-    function showValidate(input) {
-        var thisAlert = $(input).parent();
+window.addEventListener("storage", (event) => {
+	if (event.key === "theme") applyTheme();
+});
 
-        $(thisAlert).addClass('alert-validate');
-    }
-
-    function hideValidate(input) {
-        var thisAlert = $(input).parent();
-
-        $(thisAlert).removeClass('alert-validate');
-    }
-    
-
-})(jQuery);
+document.getElementById("year").textContent = new Date().getFullYear();
+applyTheme();
